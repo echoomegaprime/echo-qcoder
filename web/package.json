@@ -13,7 +13,7 @@
     "@modelcontextprotocol/ext-apps": "1.7.5",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "7.0.0",
@@ -22,11 +22,11 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
     "@vitejs/plugin-react": "5.2.0",
-    "@vitest/coverage-v8": "4.1.10",
+    "@vitest/coverage-v8": "4.1.12",
     "jsdom": "29.1.1",
     "typescript": "7.0.2",
-    "vite": "7.3.6",
+    "vite": "7.3.8",
     "vite-plugin-singlefile": "2.3.0",
-    "vitest": "4.1.10"
+    "vitest": "4.1.12"
   }
 }
