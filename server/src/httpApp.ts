@@ -2,7 +2,6 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { createMcpExpressApp } from "@modelcontextprotocol/sdk/server/express.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import type { Request, Response, NextFunction } from "express";
 import type { QCoderSessionService } from "./services/sessionService.js";
 import type { TokenVerifier } from "./auth/types.js";
@@ -91,9 +90,7 @@ export function createHttpApp(dependencies: HttpAppDependencies) {
       void server.close();
     });
     try {
-      // SDK 1.30.0's Node wrapper uses optional accessors that conflict with
-      // exactOptionalPropertyTypes even though it implements Transport at runtime.
-      await server.connect(transport as unknown as Transport);
+      await server.connect(transport);
       await transport.handleRequest(request, response, request.body);
     } catch (error) {
       logger.error("mcp_request_failed", {
