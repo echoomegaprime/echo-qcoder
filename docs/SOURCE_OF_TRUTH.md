@@ -35,7 +35,7 @@ The system-monitor example is the closest match because QCoder renders a live pr
 
 ## Qwen and capability repositories reviewed
 
-Current upstream repository state and license text were checked again on 2026-08-09 before selecting power-ups. Exact commits and license SHA-256 values are machine-readable in `config/qcoder-powerpack.json`:
+Upstream repository state and license text were checked on 2026-08-09 before selecting power-ups and re-reviewed on 2026-12-09 (UTC, `docs/UPSTREAM_REVIEW_20261209.md`). Exact commits and license SHA-256 values are machine-readable in `config/qcoder-powerpack.json`:
 
 - [Qwen Code](https://github.com/QwenLM/qwen-code) for terminal skills, checkpoints, subagents, MCP, review, and provider compatibility. The live npm registry selected `@qwen-code/qwen-code` 0.21.8.
 - [Qwen-Agent](https://github.com/QwenLM/Qwen-Agent) for function calling, MCP, RAG, browser, and sandboxed code-interpreter patterns.
@@ -46,7 +46,7 @@ Current upstream repository state and license text were checked again on 2026-08
 - [Playwright MCP](https://github.com/microsoft/playwright-mcp) for accessibility-tree browser control, isolated profiles, and bounded origin patterns; its own documentation explicitly does not treat it as a security boundary.
 - [GitHub Spec Kit](https://github.com/github/spec-kit) for spec-driven development and cross-artifact acceptance planning.
 - [MarkItDown](https://github.com/microsoft/markitdown) for deterministic document-to-Markdown context extraction.
-- [PR-Agent](https://github.com/qodo-ai/pr-agent) for pull-request review and test-suggestion patterns without automated merge authority.
+- [PR-Agent](https://github.com/The-PR-Agent/pr-agent) (transferred from `qodo-ai/pr-agent`) for pull-request review and test-suggestion patterns without automated merge authority.
 - [Superpowers](https://github.com/obra/superpowers) for test-first, systematic-debugging, and verification workflow patterns.
 - [Nuclei](https://github.com/projectdiscovery/nuclei) and [Garak](https://github.com/NVIDIA/garak) as governed security sidecars.
 - [Promptfoo](https://github.com/promptfoo/promptfoo) as a reference only; the selected 0.122.0 package was removed because its installed dependency graph failed the high-severity audit gate.
