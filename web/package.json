@@ -10,7 +10,10 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@modelcontextprotocol/ext-apps": "1.7.5",
+    "@modelcontextprotocol/client": "2.5.0",
+    "@modelcontextprotocol/core": "2.5.0",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.5.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "zod": "4.6.7"

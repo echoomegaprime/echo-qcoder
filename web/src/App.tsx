@@ -1,6 +1,6 @@
 import type { App as McpApp } from "@modelcontextprotocol/ext-apps";
 import { useApp } from "@modelcontextprotocol/ext-apps/react";
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import type { CallToolResult } from "@modelcontextprotocol/client";
 import { FormEvent, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { isAuthenticationError, parseSessionDetail, toolErrorMessage } from "./bridge/results.js";
 import { initialConsoleState, reduceConsoleState } from "./state/consoleState.js";

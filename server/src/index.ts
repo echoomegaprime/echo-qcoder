@@ -1,6 +1,6 @@
 ﻿import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { OAuthIntrospectionVerifier } from "./auth/introspection.js";
 import { StaticPrincipalVerifier } from "./auth/staticVerifier.js";
 import type { TokenVerifier } from "./auth/types.js";

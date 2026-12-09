@@ -4,7 +4,7 @@ import {
   registerAppTool,
   RESOURCE_MIME_TYPE,
 } from "@modelcontextprotocol/ext-apps/server";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
 import type { QCoderSessionService } from "./services/sessionService.js";
 import type { TokenVerifier } from "./auth/types.js";
 import { QCODER_CONSOLE_URI, toolDefinitions } from "./tools/definitions.js";
