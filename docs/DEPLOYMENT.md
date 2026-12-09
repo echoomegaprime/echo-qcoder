@@ -19,6 +19,17 @@ Production uses stable HTTPS at `https://mcp.echo-op.com/oauth-mcp-qcoder-v1`, S
 
 The edge must enforce valid TLS, request size/time limits, structured redacted logs, health monitoring, and rate limits. The service must run from a fast local volume; authoritative repository data remains in Git, not SQLite. Back up audit/session evidence only according to the approved retention policy.
 
+## Request size and browser origins
+
+The server reads request bodies of up to 256 KiB. A larger body gets `413` with `{"error":"request_too_large"}`, and a malformed JSON body gets `400` with `{"error":"invalid_json"}`. Set the edge's request size limit to 256 KiB or lower so the two agree.
+
+With the default `HOST=127.0.0.1` (and with `localhost` or `::1`), the server checks two headers before anything else:
+
+- `Host` must be `localhost`, `127.0.0.1` or `[::1]`, with any port. Any other value gets `403`. The reverse proxy must therefore send a loopback `Host` to the server, not the public hostname.
+- `Origin`, when the request has one, must also be loopback. A request with no `Origin` passes. That covers the Inspector CLI, the smoke client, stdio and server-side connectors such as ChatGPT. A browser page on any other origin that calls the server directly gets `403`.
+
+Both checks are off when `HOST` is a non-loopback address. Then the edge and the OAuth check are the only protection, so bind to a non-loopback address only behind the reverse proxy.
+
 ## Compatibility
 
 Keep tool names stable, add optional schema fields rather than changing required fields, preserve safety annotations, and version `ui://qcoder/console/v1` when UI behavior becomes cache-incompatible.
