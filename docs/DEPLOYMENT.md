@@ -21,7 +21,7 @@ The edge must enforce valid TLS, request size/time limits, structured redacted l
 
 ## Request size and browser origins
 
-The server reads request bodies of up to 256 KiB. A larger body gets `413` with `{"error":"request_too_large"}`, and a malformed JSON body gets `400` with `{"error":"invalid_json"}`. Set the edge's request size limit to 256 KiB or lower so the two agree.
+The server reads JSON request bodies of up to 256 KiB. A larger JSON body, or any request whose `Content-Length` is over 256 KiB, gets `413` with `{"error":"request_too_large"}`. A malformed JSON body gets `400` with `{"error":"invalid_json"}`. A `POST /mcp` body that is not `application/json` is refused with `415` whatever its size; when it is sent chunked, with no `Content-Length`, that `415` is the answer and not the `413`. Set the edge's request size limit to 256 KiB or lower so the two agree.
 
 With the default `HOST=127.0.0.1` (and with `localhost` or `::1`), the server checks two headers before anything else:
 

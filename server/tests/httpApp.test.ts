@@ -163,6 +163,71 @@ describe("HTTP entrypoint request size", () => {
     expect((JSON.parse(reply.text) as { error: string }).error).toBe("request_too_large");
   });
 
+  it("refuses a chunked non-JSON body over the limit without accepting it", async () => {
+    const port = await start();
+    const reply = await new Promise<Reply>((resolve, reject) => {
+      const outgoing = httpRequest(
+        {
+          host: "127.0.0.1",
+          port,
+          method: "POST",
+          path: "/mcp",
+          headers: {
+            "content-type": "text/plain",
+            accept: "application/json, text/event-stream",
+            "transfer-encoding": "chunked",
+          },
+        },
+        (incoming) => {
+          const chunks: Buffer[] = [];
+          incoming.on("data", (chunk: Buffer) => chunks.push(chunk));
+          incoming.on("end", () =>
+            resolve({
+              status: incoming.statusCode ?? 0,
+              headers: incoming.headers,
+              text: Buffer.concat(chunks).toString("utf8"),
+            }),
+          );
+        },
+      );
+      outgoing.on("error", reject);
+      outgoing.write("a".repeat(MAX_REQUEST_BODY_BYTES));
+      outgoing.end("a".repeat(1024));
+    });
+    expect(reply.status).toBe(415);
+    expect(reply.headers["x-correlation-id"]).toBeTruthy();
+  });
+
+  it("refuses a chunked JSON body over the limit with the JSON 413", async () => {
+    const port = await start();
+    const reply = await new Promise<Reply>((resolve, reject) => {
+      const outgoing = httpRequest(
+        {
+          host: "127.0.0.1",
+          port,
+          method: "POST",
+          path: "/mcp",
+          headers: { ...jsonHeaders, "transfer-encoding": "chunked" },
+        },
+        (incoming) => {
+          const chunks: Buffer[] = [];
+          incoming.on("data", (chunk: Buffer) => chunks.push(chunk));
+          incoming.on("end", () =>
+            resolve({
+              status: incoming.statusCode ?? 0,
+              headers: incoming.headers,
+              text: Buffer.concat(chunks).toString("utf8"),
+            }),
+          );
+        },
+      );
+      outgoing.on("error", reject);
+      outgoing.end(jsonBody(MAX_REQUEST_BODY_BYTES + 1));
+    });
+    expect(reply.status).toBe(413);
+    expect((JSON.parse(reply.text) as { error: string }).error).toBe("request_too_large");
+  });
+
   it("answers JSON 400 without a stack trace for a malformed JSON body", async () => {
     const port = await start();
     const reply = await send(port, {
