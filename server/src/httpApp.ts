@@ -24,18 +24,52 @@ function bearerToken(request: Request): string | null {
   return match?.[1] ?? null;
 }
 
+/** Largest request body the entrypoint reads. The JSON parser and the Content-Length check share it. */
+export const MAX_REQUEST_BODY_BYTES = 256 * 1024;
+
+function applyResponseHeaders(request: Request, response: Response): string {
+  const correlationId = request.header("x-correlation-id") ?? randomUUID();
+  response.setHeader("x-correlation-id", correlationId);
+  response.setHeader("x-content-type-options", "nosniff");
+  response.setHeader("referrer-policy", "no-referrer");
+  response.setHeader("cache-control", "no-store");
+  return correlationId;
+}
+
+function bodyParserErrorType(error: unknown): string | null {
+  if (typeof error !== "object" || error === null) return null;
+  const type = (error as { type?: unknown }).type;
+  return typeof type === "string" ? type : null;
+}
+
 export function createHttpApp(dependencies: HttpAppDependencies) {
-  const app = createMcpExpressApp({ host: dependencies.host });
+  // The helper installs express.json() before any middleware added here, so its limit has to
+  // match ours. Its 100 KiB default would otherwise reject a body this entrypoint accepts.
+  const app = createMcpExpressApp({
+    host: dependencies.host,
+    jsonLimit: `${MAX_REQUEST_BODY_BYTES}b`,
+  });
   app.set("trust proxy", false);
+  // The JSON parser runs first, so its failures never reach the middleware below. Answer them
+  // here in this entrypoint's own shape instead of Express's default error page.
+  app.use((error: unknown, request: Request, response: Response, next: NextFunction) => {
+    const type = bodyParserErrorType(error);
+    if (type !== "entity.too.large" && type !== "entity.parse.failed") {
+      next(error);
+      return;
+    }
+    const correlationId = applyResponseHeaders(request, response);
+    if (type === "entity.too.large") {
+      response.status(413).json({ error: "request_too_large", correlation_id: correlationId });
+      return;
+    }
+    response.status(400).json({ error: "invalid_json", correlation_id: correlationId });
+  });
   const windows = new Map<string, { started: number; count: number }>();
   app.use((request: Request, response: Response, next: NextFunction) => {
-    const correlationId = request.header("x-correlation-id") ?? randomUUID();
-    response.setHeader("x-correlation-id", correlationId);
-    response.setHeader("x-content-type-options", "nosniff");
-    response.setHeader("referrer-policy", "no-referrer");
-    response.setHeader("cache-control", "no-store");
+    const correlationId = applyResponseHeaders(request, response);
     const contentLength = Number(request.header("content-length") ?? "0");
-    if (Number.isFinite(contentLength) && contentLength > 256 * 1024) {
+    if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BODY_BYTES) {
       response.status(413).json({ error: "request_too_large", correlation_id: correlationId });
       return;
     }
