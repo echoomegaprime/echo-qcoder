@@ -16,7 +16,7 @@ The installer validates the pinned manifest first, uses exact package versions, 
 
 ## Verified repository set
 
-`config/qcoder-powerpack.json` is the machine-readable source of truth. Every entry pins the repository HEAD checked on 2026-08-09, an MIT or Apache-2.0 license, and the SHA-256 of that license text.
+`config/qcoder-powerpack.json` is the machine-readable source of truth. Every entry pins a reviewed upstream commit, an MIT or Apache-2.0 license, and the SHA-256 of that license text. The pins were first taken on 2026-08-09 and re-reviewed on 2026-12-09 (UTC); the per-repository record is `docs/UPSTREAM_REVIEW_20261209.md`. Serena is deliberately held at its 2026-08-09 MIT commit because its upstream default branch has since moved the application to GPL-3.0-or-later.
 
 | Repository                     | Capability                                                      | Posture            | Result                                                                                         |
 | ------------------------------ | --------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------- |
@@ -32,7 +32,7 @@ The installer validates the pinned manifest first, uses exact package versions, 
 | `microsoft/playwright-mcp`     | Accessibility-tree browser control and isolated profiles        | Sidecar            | Reserved for bounded browser sessions; never treated as a security boundary.                   |
 | `github/spec-kit`              | Spec-driven development and acceptance task generation          | Reference          | Patterns feed QCoder's spec-to-test workflow without introducing a competing runtime.          |
 | `microsoft/markitdown`         | Office/document conversion to bounded Markdown                  | Sidecar            | Selected for deterministic context extraction before model ingestion.                          |
-| `qodo-ai/pr-agent`             | Pull-request review and test-suggestion patterns                | Reference          | Review patterns retained; no automatic public review or merge authority granted.               |
+| `The-PR-Agent/pr-agent`        | Pull-request review and test-suggestion patterns                | Reference          | Review patterns retained; no automatic public review or merge authority granted.               |
 | `obra/superpowers`             | Test-first, debugging, and verification workflow patterns       | Reference          | Workflow patterns reinforce QCoder's existing verification gates.                              |
 | `projectdiscovery/nuclei`      | Template-driven protocol and vulnerability validation           | Sidecar            | Reserved for scoped pentester execution; never loaded into ordinary coding sessions.           |
 | `NVIDIA/garak`                 | LLM vulnerability and prompt-injection evaluation               | Sidecar            | Reserved for isolated model-security evaluation.                                               |
