@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { createMcpExpressApp } from "@modelcontextprotocol/sdk/server/express.js";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { createMcpExpressApp } from "@modelcontextprotocol/express";
+import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
 import type { Request, Response, NextFunction } from "express";
 import type { QCoderSessionService } from "./services/sessionService.js";
 import type { TokenVerifier } from "./auth/types.js";
@@ -84,7 +84,7 @@ export function createHttpApp(dependencies: HttpAppDependencies) {
       protectedResourceMetadataUrl: dependencies.protectedResourceMetadataUrl,
       webBundlePath: dependencies.webBundlePath,
     });
-    const transport = new StreamableHTTPServerTransport();
+    const transport = new NodeStreamableHTTPServerTransport();
     response.on("close", () => {
       void transport.close();
       void server.close();

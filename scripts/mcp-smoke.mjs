@@ -1,5 +1,5 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { Client } from "@modelcontextprotocol/client";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 
 const endpoint = new URL(process.argv[2] ?? "http://127.0.0.1:8788/mcp");
 const client = new Client({ name: "qcoder-smoke", version: "0.3.0" });

@@ -11,13 +11,6 @@ updates:
     groups:
       qcoder-runtime:
         patterns: ["*"]
-    # ext-apps 2.x needs the split MCP SDK v2 packages; bumping it alone
-    # breaks typecheck. Remove with the migration in issue #64.
-    ignore:
-      - dependency-name: "@modelcontextprotocol/ext-apps"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@modelcontextprotocol/sdk"
-        update-types: ["version-update:semver-major"]
   - package-ecosystem: "npm"
     directory: "/scripts/inspector"
     schedule:

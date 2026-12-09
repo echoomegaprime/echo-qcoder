@@ -58,19 +58,19 @@ Serena, ast-grep, and mini-SWE-agent were installed from exact package versions.
 
 Versions were checked against the npm registry on 2026-08-09.
 
-| Component                        | Selected version | Reason                                                                                                                        |
-| -------------------------------- | ---------------: | ----------------------------------------------------------------------------------------------------------------------------- |
-| Node.js                          |       `>=24.0.0` | Current environment is `v24.13.1`; Node 24 provides the required built-in SQLite API and modern abort support.                |
-| npm                              |       `>=11.0.0` | Current environment is `11.8.0`.                                                                                              |
-| `@qwen-code/qwen-code`           |         `0.21.8` | Exact installed CLI version; verified from the executable actually resolved by `PATH`.                                        |
-| `@modelcontextprotocol/sdk`      |         `1.30.0` | Current npm release.                                                                                                          |
-| `@modelcontextprotocol/ext-apps` |          `1.7.5` | Current npm release and version-compatible with the official ext-apps example.                                                |
-| `zod`                            |          `4.4.3` | Current npm release for strict schemas.                                                                                       |
-| `express`                        |          `5.2.1` | Current npm release for the HTTP host.                                                                                        |
-| `react` / `react-dom`            |         `19.2.8` | Current npm release.                                                                                                          |
-| `vite`                           |          `7.3.6` | Latest release compatible with `vite-plugin-singlefile` 2.3.0; Vite 8.2.1 was rejected because its peer range is unsupported. |
-| `vitest`                         |         `4.1.10` | Current npm release.                                                                                                          |
-| `typescript`                     |          `7.0.2` | Current npm release; the lockfile is authoritative after installation.                                                        |
+| Component                        | Selected version | Reason                                                                                                                                                                                                            |
+| -------------------------------- | ---------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js                          |       `>=24.0.0` | Current environment is `v24.13.1`; Node 24 provides the required built-in SQLite API and modern abort support.                                                                                                    |
+| npm                              |       `>=11.0.0` | Current environment is `11.8.0`.                                                                                                                                                                                  |
+| `@qwen-code/qwen-code`           |         `0.21.8` | Exact installed CLI version; verified from the executable actually resolved by `PATH`.                                                                                                                            |
+| MCP SDK v2 packages              |          `2.5.0` | `@modelcontextprotocol/server`, `client` and `core`, with `@modelcontextprotocol/express` `2.0.2` and `@modelcontextprotocol/node` `2.1.2`. They replace `@modelcontextprotocol/sdk` 1.x (issue #64, 2026-12-09). |
+| `@modelcontextprotocol/ext-apps` |          `2.0.4` | Built on the MCP SDK v2 packages, which are its peer dependencies.                                                                                                                                                |
+| `zod`                            |          `4.4.3` | Current npm release for strict schemas.                                                                                                                                                                           |
+| `express`                        |          `5.2.1` | Current npm release for the HTTP host.                                                                                                                                                                            |
+| `react` / `react-dom`            |         `19.2.8` | Current npm release.                                                                                                                                                                                              |
+| `vite`                           |          `7.3.6` | Latest release compatible with `vite-plugin-singlefile` 2.3.0; Vite 8.2.1 was rejected because its peer range is unsupported.                                                                                     |
+| `vitest`                         |         `4.1.10` | Current npm release.                                                                                                                                                                                              |
+| `typescript`                     |          `7.0.2` | Current npm release; the lockfile is authoritative after installation.                                                                                                                                            |
 
 Exact transitive versions are locked by `package-lock.json`. Runtime images and CI use the same Node major.
 
