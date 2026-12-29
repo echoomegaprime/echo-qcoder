@@ -27,6 +27,8 @@ HTTP mode requires resource-bound OAuth introspection plus per-tool scopes and e
 
 ## Finisher in QCoder
 
+On QUENCH, run **pwsh -NoProfile -File .\launcher\qcoder-esh.ps1** from this checkout for a side-by-side session with the existing mode selector and alerts pane. Append **-Check** to verify the integration without opening a tab. The desktop shortcut and other providers are unchanged.
+
 Type `/finisher` in an interactive QCoder session to see active builders, product checks and outstanding orders. The first command starts the status line. It refreshes at most once every 15 seconds and labels stale data when FORGE is unavailable. The terminal handles these commands locally without a model turn.
 
 | Command                                            | Effect                                                                                                         |

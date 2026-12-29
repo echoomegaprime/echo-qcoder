@@ -105,6 +105,7 @@ $requiredRuntimePaths = @(
     'launcher/finisher.mjs',
     'launcher/finisher-hook.cjs',
     'launcher/qcoder-finisher.mjs',
+    'launcher/qcoder-esh.ps1',
     'qwen-skills/qcoder-finisher/SKILL.md',
     'launcher/qwen-plugin-settings.json',
     '.serena/project.yml',
