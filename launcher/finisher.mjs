@@ -277,8 +277,8 @@ export async function runFinisher(argv, { timeout, signal } = {}) {
     do: () =>
       validId(doc?.id) &&
       doc.state === "open" &&
-      repos.includes(doc.repo) &&
-      (!argv[3] || doc.repo === argv[3]),
+      // An unscoped terminal order can be routed to the Landman website.
+      (argv[3] ? doc.repo === argv[3] : repos.includes(doc.repo) || doc.repo === "build-tracker"),
   };
   if (!ok[verb]()) throw new Error("Unexpected Finisher JSON response.");
   return doc;
@@ -332,7 +332,7 @@ function panelLine(doc) {
   const products = Object.values(doc.products).map((p) => p.name + " " + p.done + "/" + p.of);
   const orders = doc.orders.map((o) => o.id + (o.state === "open" ? "" : " " + o.state));
   const text = [
-    "Finisher " + doc.builders.length + "/" + doc.agents + " busy",
+    "Finisher " + doc.builders.length + " active · " + doc.agents + " configured",
     ...products,
     "Orders " + orders.length,
     ...builders,

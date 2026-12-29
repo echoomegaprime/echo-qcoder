@@ -34,7 +34,8 @@ export const finisherOrderRequest = z.strictObject({
 // notes, prior answers and implementation details which should stay on FORGE.
 const activeOrder = z.object({ id, state, title });
 const order = activeOrder.extend({
-  project: repo,
+  // Shared reads also include website orders inferred by the installed CLI.
+  project: z.enum(["echo-cli", "echo-landman", "build-tracker"]),
   by: z.string().max(40).overwrite(safeText).optional(),
 });
 const piece = z.object({ title, state: z.enum(["open", "merged", "failed"]), pr });
@@ -47,7 +48,8 @@ const product = z.object({
   of: z.number().int().nonnegative(),
 });
 const builder = z.object({
-  lane: agents,
+  // Auxiliary lane IDs are independent of the 1–4 builder setting.
+  lane: z.number().int().positive(),
   title: title.nullable(),
   state: z.enum(["building", "review"]),
   pr,

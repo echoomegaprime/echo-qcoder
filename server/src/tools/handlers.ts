@@ -11,8 +11,7 @@ import {
 } from "../schemas/tools.js";
 import type { QCoderSessionService } from "../services/sessionService.js";
 import type { TokenVerifier } from "../auth/types.js";
-import { runFinisher, safeText } from "../../../launcher/finisher.mjs";
-import { redactText } from "../logging.js";
+import { runFinisher } from "../../../launcher/finisher.mjs";
 import {
   finisherAgents,
   finisherById,
@@ -52,13 +51,12 @@ function successful(value: Record<string, unknown>, summary: string): ToolResult
 async function finisher(...argv: string[]): Promise<unknown> {
   try {
     return await runFinisher(argv);
-  } catch (error) {
-    const reason = error instanceof Error ? safeText(redactText(error.message)).slice(0, 220) : "";
-    const message = reason || "Finisher is unavailable.";
+  } catch {
+    // CLI diagnostics can include host paths, arguments or process IDs.
     const guidance =
       argv[0] === "do"
-        ? message.replace(/[.?!]$/u, "") + " — check finisher_orders before resubmitting."
-        : message;
+        ? "Finisher is unavailable. Check finisher_orders before resubmitting."
+        : "Finisher is unavailable.";
     throw new AppError("UNAVAILABLE", guidance, 503);
   }
 }

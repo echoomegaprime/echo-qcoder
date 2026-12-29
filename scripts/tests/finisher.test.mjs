@@ -222,6 +222,11 @@ test(
       f.stub(stub({ ...log, ...bad }));
       await assert.rejects(submit(), /JSON/u);
     }
+    const inferred = { ...receipt, repo: "build-tracker" };
+    f.stub("console.log(JSON.stringify(" + JSON.stringify(inferred) + "))");
+    assert.deepEqual(await runFinisher(["do", words]), inferred);
+    await assert.rejects(submit(), /Unexpected/u);
+    await assert.rejects(runFinisher(["do", words, "--repo", "build-tracker"]), /repo/u);
   },
 );
 test("a closed output pipe stops the standalone viewer cleanly", onPosix, async (t) => {

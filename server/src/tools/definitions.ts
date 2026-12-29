@@ -295,7 +295,7 @@ export const toolDefinitions: readonly ToolDefinition[] = [
     outputSchema: finisherOutputs.given,
     annotations: {
       readOnlyHint: false,
-      destructiveHint: false,
+      destructiveHint: true,
       openWorldHint: true,
       idempotentHint: false,
     },

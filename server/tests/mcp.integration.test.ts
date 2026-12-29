@@ -132,7 +132,7 @@ describe("Finisher over MCP", () => {
   const text = "Keep \"a;$b\" and 'quotes'\nunchanged in français 日本語";
   const status = {
     finisher: "A job",
-    builders: [{ lane: 1, title: "Build", state: "building", pr: null }],
+    builders: [{ lane: 9, title: "Build", state: "building", pr: null }],
     agents: 2,
     products: { landman: { name: "Echo", done: 3, of: 7 } },
     orders: [{ id, state: "open", title: "An order" }],
@@ -157,7 +157,7 @@ describe("Finisher over MCP", () => {
       ["finisher_order", "read", true, false, true],
       ["finisher_asks", "read", true, false, true],
       ["finisher_preview_order", "read", true, false, true],
-      ["finisher_give_order", "start", false, false, false],
+      ["finisher_give_order", "start", false, true, false],
       ["finisher_set_agents", "write", false, false, true],
       ["finisher_drop_order", "stop", false, true, true],
     ] as const;
@@ -189,7 +189,13 @@ describe("Finisher over MCP", () => {
     const asks = [[id, "Which version?"]];
     const cases = [
       ["finisher_status", {}, ["status"], status, status],
-      ["finisher_orders", {}, ["orders"], [order], { orders: [summary] }],
+      [
+        "finisher_orders",
+        {},
+        ["orders"],
+        [order, { ...order, id: "abcd", project: "build-tracker" }],
+        { orders: [summary, { ...summary, id: "abcd", project: "build-tracker" }] },
+      ],
       [
         "finisher_order",
         { id },
@@ -285,6 +291,7 @@ describe("Finisher over MCP", () => {
       ["finisher_give_order", { repo, text: "--file" }],
       ["finisher_give_order", { repo, text: "A literal \0 terminator" }],
       ["finisher_give_order", { repo: "echo-other", text }],
+      ["finisher_give_order", { repo: "build-tracker", text }],
       ["finisher_preview_order", { repo, text, by: "other" }],
       ["finisher_set_agents", { count: 0 }],
       ["finisher_set_agents", { count: 1.5 }],
@@ -323,13 +330,16 @@ describe("Finisher over MCP", () => {
 
   it("returns a single reason on a failed dispatch and never retries do", async () => {
     state = await connectFinisher(scopes);
-    runFinisher.mockRejectedValueOnce(new Error("FORGE could not be reached."));
+    runFinisher.mockRejectedValueOnce(
+      new Error("Cannot open /private/demo/example.txt for PID 700"),
+    );
     const result = await state.client.callTool({
       name: "finisher_give_order",
       arguments: { repo, text },
     });
     expect(result.isError).toBe(true);
-    expect(JSON.stringify(result.content)).toContain("FORGE could not be reached");
+    expect(JSON.stringify(result.content)).toContain("Finisher is unavailable");
+    expect(JSON.stringify(result.content)).not.toMatch(/private|PID 700/u);
     expect(JSON.stringify(result.content)).toContain("finisher_orders");
     expect(runFinisher).toHaveBeenCalledTimes(1);
   });
