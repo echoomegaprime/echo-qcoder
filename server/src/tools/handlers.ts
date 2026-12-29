@@ -11,6 +11,16 @@ import {
 } from "../schemas/tools.js";
 import type { QCoderSessionService } from "../services/sessionService.js";
 import type { TokenVerifier } from "../auth/types.js";
+import { runFinisher, safeText } from "../../../launcher/finisher.mjs";
+import { redactText } from "../logging.js";
+import {
+  finisherAgents,
+  finisherById,
+  finisherNoArgs,
+  finisherOrderRequest,
+  finisherOutputs,
+  finisherQuestionPairs,
+} from "../schemas/finisher.js";
 import { QCODER_CONSOLE_URI, toolDefinitions } from "./definitions.js";
 
 export interface HandlerContext {
@@ -37,6 +47,22 @@ function successful(value: Record<string, unknown>, summary: string): ToolResult
   return { content: [{ type: "text", text: summary }], structuredContent: value };
 }
 
+// Only fixed verbs below reach the launcher. Never log arguments, raw orders
+// or stderr, and never retry a dispatch after an ambiguous response.
+async function finisher(...argv: string[]): Promise<unknown> {
+  try {
+    return await runFinisher(argv);
+  } catch (error) {
+    const reason = error instanceof Error ? safeText(redactText(error.message)).slice(0, 220) : "";
+    const message = reason || "Finisher is unavailable.";
+    const guidance =
+      argv[0] === "do"
+        ? message.replace(/[.?!]$/u, "") + " — check finisher_orders before resubmitting."
+        : message;
+    throw new AppError("UNAVAILABLE", guidance, 503);
+  }
+}
+
 export async function invokeTool(
   context: HandlerContext,
   name: string,
@@ -50,7 +76,7 @@ export async function invokeTool(
     if (!scope)
       throw new AppError("INTERNAL_ERROR", "The QCoder tool has no authorization scope.", 500);
     const principal = await context.verifier.verify(context.bearerToken ?? "", scope);
-    let value: Record<string, unknown>;
+    let value: unknown;
     switch (name) {
       case "list_qcoder_sessions": {
         const input = listSessionsInputSchema.parse(rawInput);
@@ -130,6 +156,56 @@ export async function invokeTool(
           session_id: current.session_id,
           resource_uri: QCODER_CONSOLE_URI,
         };
+        break;
+      }
+      case "finisher_status":
+        finisherNoArgs.parse(rawInput);
+        value = await finisher("status");
+        break;
+      case "finisher_orders":
+        finisherNoArgs.parse(rawInput);
+        value = { orders: await finisher("orders") };
+        break;
+      case "finisher_order": {
+        const { id } = finisherById.parse(rawInput);
+        const order = finisherOutputs.order.parse(await finisher("order", id));
+        if (order.id !== id)
+          throw new AppError("UNAVAILABLE", "Finisher returned a different order.", 503);
+        value = order;
+        break;
+      }
+      case "finisher_asks": {
+        finisherNoArgs.parse(rawInput);
+        const pairs = finisherQuestionPairs.parse(await finisher("asks"));
+        value = { asks: pairs.map(([id, question]) => ({ id, question })) };
+        break;
+      }
+      case "finisher_preview_order": {
+        const { text, repo } = finisherOrderRequest.parse(rawInput);
+        const { agents } = finisherOutputs.status.parse(await finisher("status"));
+        value = { repo, characters: Array.from(text).length, agents };
+        break;
+      }
+      case "finisher_give_order": {
+        const { text, repo } = finisherOrderRequest.parse(rawInput);
+        const result = finisherOutputs.given.safeParse(await finisher("do", text, "--repo", repo));
+        if (!result.success || result.data.repo !== repo)
+          throw new AppError(
+            "UNAVAILABLE",
+            "Check finisher_orders before resubmitting because Finisher did not confirm this order.",
+            503,
+          );
+        value = result.data;
+        break;
+      }
+      case "finisher_set_agents": {
+        const { count } = finisherAgents.parse(rawInput);
+        value = await finisher("agents", String(count));
+        break;
+      }
+      case "finisher_drop_order": {
+        const { id } = finisherById.parse(rawInput);
+        value = await finisher("drop", id);
         break;
       }
       default:

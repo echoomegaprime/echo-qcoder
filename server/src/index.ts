@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { OAuthIntrospectionVerifier } from "./auth/introspection.js";
 import { StaticPrincipalVerifier } from "./auth/staticVerifier.js";
+import { qcoderScopes, sessionScopes } from "./auth/scopes.js";
 import type { TokenVerifier } from "./auth/types.js";
 import { loadConfig } from "./config.js";
 import { createHttpApp } from "./httpApp.js";
@@ -45,12 +46,7 @@ async function main(): Promise<void> {
       subject: `local:${process.env.USERNAME ?? "operator"}`,
       tenant: state.config.oauth.tenant,
       clientId: "codex-local-plugin",
-      scopes: new Set([
-        "qcoder.sessions.read",
-        "qcoder.sessions.start",
-        "qcoder.sessions.write",
-        "qcoder.sessions.stop",
-      ]),
+      scopes: new Set(qcoderScopes),
       expiresAt: 4_102_444_800,
       allowedRoles: new Set(["*"]),
       allowedWorkspaces: new Set(["*"]),
@@ -76,12 +72,8 @@ async function main(): Promise<void> {
       subject: `local-dev:${process.env.USERNAME ?? "operator"}`,
       tenant: state.config.oauth.tenant,
       clientId: "qcoder-local-dev",
-      scopes: new Set([
-        "qcoder.sessions.read",
-        "qcoder.sessions.start",
-        "qcoder.sessions.write",
-        "qcoder.sessions.stop",
-      ]),
+      // The development HTTP verifier does not authenticate the caller.
+      scopes: new Set(sessionScopes),
       expiresAt: 4_102_444_800,
       allowedRoles: new Set(["*"]),
       allowedWorkspaces: new Set(["*"]),

@@ -33,7 +33,18 @@ The authorization server must publish standard authorization/OIDC metadata, supp
 - `qcoder_roles`: array of permitted fleet roles or `*`
 - `qcoder_workspaces`: array of registered workspace keys or `*`
 
-Scopes are `qcoder.sessions.read`, `qcoder.sessions.start`, `qcoder.sessions.write`, and `qcoder.sessions.stop`. The server performs authorization; the model cannot grant itself access by selecting another resource ID.
+Session operations use `qcoder.sessions.read`, `qcoder.sessions.start`, `qcoder.sessions.write`, and `qcoder.sessions.stop`. The server enforces each grant.
+
+Finisher uses a shared queue. Configure these additional scopes at the issuer only for operators who should have the corresponding access across the queue.
+
+| Scope                   | Permission                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `qcoder.finisher.read`  | Inspect all orders, status and questions, or preview an order without submitting it. |
+| `qcoder.finisher.start` | Submit an order for automatic build, review and merge.                               |
+| `qcoder.finisher.write` | Set the shared builder count.                                                        |
+| `qcoder.finisher.stop`  | Withdraw a known shared order.                                                       |
+
+Existing session grants do not authorize any Finisher operation. The development HTTP verifier receives only session grants. Explicitly trusted local stdio can use all eight scopes. No scope allows a model to answer a question for Commander.
 
 Local stdio is a separate trust boundary and is enabled only by `.mcp.json` setting `QCODER_TRUSTED_STDIO=1`. `QCODER_LOCAL_DEV_AUTH=1` is rejected outside loopback/development configuration and must never be present in production.
 
