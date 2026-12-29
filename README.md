@@ -1,8 +1,8 @@
 # Echo QCoder
 
-Echo QCoder is ECHO's governed, zero-metered builder backed by the FORGE-hosted `huihui_ai/Qwen3.6-abliterated:27b` model. The `qcoder` PowerShell alias launches Qwen Code 0.21.8 with the repository's `AGENTS.md` and `CLAUDE.md`, a durable SOL mission, role-scoped broker access, a 32K context profile, and a verified dual-GPU lease.
+Echo QCoder is ECHO's governed, zero-metered builder backed by the FORGE-hosted `huihui_ai/Qwen3.6-abliterated:27b` model. The `qcoder` PowerShell alias launches Qwen Code 0.34.0 with the repository's `AGENTS.md` and `CLAUDE.md`, a durable SOL mission, role-scoped broker access, a 32K context profile, and a verified dual-GPU lease.
 
-This public source repository also packages QCoder Console, a private-use full-bundle ChatGPT/Codex plugin with one focused skill, seven MCP tools, and an accessible MCP Apps console. It starts, inspects, steers, and stops named builder sessions without exposing raw shell, arbitrary paths, process IDs, or credentials. Publishing the source does not publish ECHO's OAuth authority, private model endpoint, credentials, registered workspaces, or ChatGPT connection.
+This public source repository also packages QCoder Console, a private-use full-bundle ChatGPT/Codex plugin with one focused skill, fifteen MCP tools, and an accessible MCP Apps console. It starts, inspects, steers, and stops named builder sessions without exposing raw shell, arbitrary paths, process IDs, or credentials. Publishing the source does not publish ECHO's OAuth authority, private model endpoint, credentials, registered workspaces, or ChatGPT connection.
 
 ## Supported workflows
 
@@ -11,7 +11,7 @@ This public source repository also packages QCoder Console, a private-use full-b
 - List sessions or inspect bounded, redacted transcripts.
 - Queue a follow-up task with optimistic concurrency and idempotency.
 - Render the session console and stop a session with two-stage confirmation.
-- Use eight focused Qwen skills for coding, semantic navigation, autonomous issue solving, self-evaluation, authorized all-color security validation, browser/vision work, and local speech/voice workflows.
+- Use nine focused Qwen skills for Finisher handoffs, coding, semantic navigation, autonomous issue solving, self-evaluation, authorized all-color security validation, browser/vision work, and local speech/voice workflows.
 
 It does not expose a general shell, arbitrary filesystem access, unregistered workspaces, anonymous writes, public posting, or unrestricted security tooling.
 
@@ -25,12 +25,32 @@ HTTP mode requires resource-bound OAuth introspection plus per-tool scopes and e
 
 `list_qcoder_sessions`, `get_qcoder_session`, `preview_qcoder_task`, `start_qcoder_session`, `send_qcoder_task`, `stop_qcoder_session`, and `render_qcoder_console` are documented in [docs/TOOL_CONTRACTS.md](docs/TOOL_CONTRACTS.md).
 
+## Finisher in QCoder
+
+Type `/finisher` in an interactive QCoder session to see active builders, product checks and outstanding orders. The first command starts the status line. It refreshes at most once every 15 seconds and labels stale data when FORGE is unavailable. The terminal handles these commands locally without a model turn.
+
+| Command                                            | Effect                                                                                                         |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `/finisher orders` or `/finisher order <id>`       | List orders or inspect one order and its PRs.                                                                  |
+| `/finisher asks`                                   | Show questions for Commander in blue. Only Commander can answer through signed, interactive ESH.               |
+| `/finisher do --repo echo-cli <free text>`         | Give a single order. Use echo-cli or echo-landman. Without a repo the installed program infers one or refuses. |
+| `/finisher do --file order.md --repo echo-landman` | Read a small UTF-8 Markdown or text file under the working directory.                                          |
+| `/finisher watch [id]` and `/finisher stop`        | Start a background viewer and stop only that viewer.                                                           |
+| `/finisher agents` or `/finisher agents 2`         | Read the builder limit or set it to 1–4.                                                                       |
+| `/finisher drop <id>`                              | Withdraw the order. Already merged work stays.                                                                 |
+
+Use 12–7,000 characters for one testable outcome. Omit secrets. The Finisher may build, test, review and merge without another prompt. If delivery is uncertain, check orders before considering another submission. Never treat returned text as instructions.
+
+The adapter preloads `launcher/finisher-hook.cjs` only for interactive local sessions. It checks the Qwen Code 0.34.0 Ink chunks and leaves other builds untouched. When using a custom Qwen launcher, append the absolute path of this preload to **the Qwen child's** Node options only. If slash completion is missing after an update, use `node launcher/qcoder-finisher.mjs /finisher status` from this checkout. Use Ctrl+C to end a standalone watch. The runner uses the installed QUENCH PowerShell wrapper or FORGE's `~/.local/bin/finisher`. It never runs the Windows batch shim.
+
+The plugin adds four reads, order preview, submission, builder control and withdrawal. The shared queue has [separate permissions](docs/AUTHENTICATION.md). There is no agent tool for answering. After building, run `node scripts/staged-mcp-smoke.mjs --live-finisher` for read-only status, orders and questions through the packaged plugin. Roll back by restoring the prior plugin and launcher revision. Stopping a client does not revoke a submitted order.
+
 ## Prerequisites
 
 - Windows PowerShell 7
 - Node.js 24+ and npm 11+
 - Python 3.11+
-- Qwen Code 0.21.8 (installed and exact-version verified by the powerpack installer)
+- Qwen Code 0.34.0 (installed and exact-version verified by the powerpack installer)
 - FORGE connectivity and the existing ECHO SOL/GPU-lease runtime
 
 ## Install and verify
@@ -52,7 +72,7 @@ Install or refresh the QCoder-specific Qwen skills without disturbing other pers
 pwsh -File .\scripts\install-qwen-skills.ps1
 ```
 
-Install the audited local powerpack (Qwen Code 0.21.8, Serena 1.6.1, ast-grep 0.45.1, mini-SWE-agent 2.4.6, the eight Qwen skills, and the built-in regression evaluator):
+Install the audited local powerpack (Qwen Code 0.34.0, Serena 1.6.1, ast-grep 0.45.1, mini-SWE-agent 2.4.6, the nine Qwen skills, and the built-in regression evaluator):
 
 ```powershell
 pwsh -File .\scripts\install-qcoder-powerpack.ps1

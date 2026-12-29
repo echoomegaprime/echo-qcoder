@@ -73,6 +73,7 @@ test("all focused Qwen power skills are packaged", () => {
     "qcoder-autonomous-issue-solver",
     "qcoder-browser-researcher",
     "qcoder-coding-builder",
+    "qcoder-finisher",
     "qcoder-self-evaluator",
     "qcoder-semantic-navigator",
     "qcoder-vision-operator",
@@ -153,4 +154,9 @@ test("documented safety annotations match the conservative write-tool definition
       `${name} definition must be conservative`,
     );
   }
+});
+test("installer keeps the Qwen version used by the native Finisher command", () => {
+  const manifest = readJson("config/qcoder-powerpack.json");
+  const qwen = manifest.repositories.find((entry) => entry.id === "qwen-code");
+  assert.equal(qwen.package, "@qwen-code/qwen-code@0.34.0");
 });

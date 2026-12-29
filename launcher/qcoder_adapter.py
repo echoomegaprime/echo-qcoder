@@ -196,7 +196,7 @@ def resolve_qwen_executable() -> str:
 
 
 def build_qwen_environment(
-    base_environment: dict[str, str], *, settings_path: Path, plugin_mode: bool = False
+    base_environment: dict[str, str], *, settings_path: Path, plugin_mode: bool = False, interactive: bool = False
 ) -> dict[str, str]:
     if plugin_mode:
         allowed = {
@@ -230,6 +230,13 @@ def build_qwen_environment(
         }
     else:
         environment = dict(base_environment)
+    if interactive and not plugin_mode:
+        hook = Path(__file__).resolve().with_name("finisher-hook.cjs")
+        if hook.is_file():
+            preload = f'--require="{hook.as_posix()}"'
+            current = environment.get("NODE_OPTIONS", "")
+            if preload not in current:
+                environment["NODE_OPTIONS"] = f"{current} {preload}".strip()
     environment["QWEN_CODE_SYSTEM_SETTINGS_PATH"] = str(settings_path)
     environment.setdefault("QWEN_CODE_API_TIMEOUT_MS", "900000")
     environment.pop("OPENAI_API_KEY", None)
@@ -415,7 +422,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
         "qwen-plugin-settings.json" if plugin_mode else "qwen-settings.json"
     )
     environment = build_qwen_environment(
-        dict(os.environ), settings_path=settings_path, plugin_mode=plugin_mode
+        dict(os.environ), settings_path=settings_path, plugin_mode=plugin_mode,
+        interactive=invocation.mode == "interactive",
     )
     print(f"QCoder launching {safe_invocation_summary(invocation, qwen_model=model, base_url=base_url)}")
     return run_supervised_process(
