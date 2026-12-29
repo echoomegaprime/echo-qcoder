@@ -38,6 +38,7 @@ if (!/^---\r?\nname: qcoder-session-operator\r?\ndescription:/u.test(skill))
 const qwenSkillsRoot = resolve(root, "qwen-skills");
 const qwenSkillNames = [
   "qcoder-coding-builder",
+  "qcoder-finisher",
   "qcoder-authorized-security",
   "qcoder-vision-operator",
   "qcoder-audio-operator",
@@ -64,7 +65,10 @@ const definitionsPath = resolve(root, "server/dist/tools/definitions.js");
 const archiveMode = process.argv.includes("--archive");
 if (existsSync(definitionsPath) && !archiveMode) {
   const { toolDefinitions } = await import(pathToFileURL(definitionsPath));
-  if (toolDefinitions.length !== 7 || new Set(toolDefinitions.map((tool) => tool.name)).size !== 7)
+  if (
+    toolDefinitions.length !== 15 ||
+    new Set(toolDefinitions.map((tool) => tool.name)).size !== 15
+  )
     errors.push("tool inventory is invalid");
   for (const tool of toolDefinitions) {
     if (!tool.description.startsWith("Use this when"))
@@ -85,6 +89,14 @@ if (existsSync(definitionsPath) && !archiveMode) {
     "send_qcoder_task",
     "stop_qcoder_session",
     "render_qcoder_console",
+    "finisher_status",
+    "finisher_orders",
+    "finisher_order",
+    "finisher_asks",
+    "finisher_preview_order",
+    "finisher_give_order",
+    "finisher_set_agents",
+    "finisher_drop_order",
   ];
   for (const name of expectedTools) {
     if (!definitionsSource.includes(`name: "${name}"`))
@@ -105,7 +117,7 @@ if (
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exitCode = 1;
-} else console.log("PLUGIN_CONTRACT_VALID tools=7 paths=ok csp=narrow app_id=absent");
+} else console.log("PLUGIN_CONTRACT_VALID tools=15 paths=ok csp=narrow app_id=absent");
 
 function validatePath(value, field) {
   if (typeof value !== "string" || !value.startsWith("./")) {

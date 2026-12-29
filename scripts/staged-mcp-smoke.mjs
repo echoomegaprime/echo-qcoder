@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { access, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -40,6 +40,7 @@ try {
     );
   }
 
+  await access(join(staged, "launcher", "finisher.mjs"));
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [join(staged, "server", "dist", "index.js"), "--stdio"],
@@ -65,14 +66,30 @@ try {
   }
 
   const tools = await client.listTools();
-  assert.equal(tools.tools.length, 7, "The staged plugin must expose exactly seven tools");
+  assert.equal(tools.tools.length, 15, "The staged plugin must expose exactly fifteen tools");
   assert(
     tools.tools.every((tool) => tool.inputSchema && tool.outputSchema && tool.annotations),
     "Every staged tool must keep its schemas and annotations",
   );
+  // Explicit opt-in for live FORGE reads. Routine CI stays offline and never submits orders.
+  if (process.argv.includes("--live-finisher")) {
+    for (const name of ["finisher_status", "finisher_orders", "finisher_asks"]) {
+      const result = await client.callTool({ name, arguments: {} });
+      assert(!result.isError && result.structuredContent, name + " failed");
+      const { agents, builders, orders, asks } = result.structuredContent;
+      if (name === "finisher_status") {
+        assert(Number.isInteger(agents) && Array.isArray(builders) && Array.isArray(orders));
+        console.log(name, { agents, working: builders.length, active: orders.length });
+      } else {
+        const rows = name === "finisher_orders" ? orders : asks;
+        assert(Array.isArray(rows));
+        console.log(name, { count: rows.length });
+      }
+    }
+  }
   const resource = await client.readResource({ uri: "ui://qcoder/console/v1" });
   assert.match(resource.contents[0]?.mimeType ?? "", /mcp-app/);
-  console.log("QCODER_STAGED_MCP_OK tools=7 resource=ui://qcoder/console/v1");
+  console.log("QCODER_STAGED_MCP_OK tools=15 resource=ui://qcoder/console/v1");
 } finally {
   await client?.close().catch(() => undefined);
   await rm(runtimeDirectory, { recursive: true, force: true });

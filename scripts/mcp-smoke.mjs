@@ -6,15 +6,15 @@ const client = new Client({ name: "qcoder-smoke", version: "0.3.0" });
 await client.connect(new StreamableHTTPClientTransport(endpoint));
 try {
   const tools = await client.listTools();
-  if (tools.tools.length !== 7)
-    throw new Error(`Expected 7 tools, received ${tools.tools.length}.`);
+  if (tools.tools.length !== 15)
+    throw new Error(`Expected 15 tools, received ${tools.tools.length}.`);
   if (tools.tools.some((tool) => !tool.inputSchema || !tool.outputSchema || !tool.annotations)) {
     throw new Error("Tool metadata is incomplete.");
   }
   const resource = await client.readResource({ uri: "ui://qcoder/console/v1" });
   if (!resource.contents[0]?.mimeType?.includes("mcp-app"))
     throw new Error("QCoder UI resource is invalid.");
-  console.log("QCODER_MCP_PROTOCOL_OK tools=7 resource=ui://qcoder/console/v1");
+  console.log("QCODER_MCP_PROTOCOL_OK tools=15 resource=ui://qcoder/console/v1");
 } finally {
   await client.close();
 }

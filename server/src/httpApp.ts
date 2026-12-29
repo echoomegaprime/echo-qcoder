@@ -4,6 +4,7 @@ import { createMcpExpressApp } from "@modelcontextprotocol/express";
 import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
 import type { Request, Response, NextFunction } from "express";
 import type { QCoderSessionService } from "./services/sessionService.js";
+import { qcoderScopes } from "./auth/scopes.js";
 import type { TokenVerifier } from "./auth/types.js";
 import { createQCoderMcpServer } from "./server.js";
 import { logger } from "./logging.js";
@@ -100,12 +101,7 @@ export function createHttpApp(dependencies: HttpAppDependencies) {
     response.json({
       resource: dependencies.resource,
       authorization_servers: [dependencies.authorizationServer],
-      scopes_supported: [
-        "qcoder.sessions.read",
-        "qcoder.sessions.start",
-        "qcoder.sessions.write",
-        "qcoder.sessions.stop",
-      ],
+      scopes_supported: qcoderScopes,
       bearer_methods_supported: ["header"],
     }),
   );

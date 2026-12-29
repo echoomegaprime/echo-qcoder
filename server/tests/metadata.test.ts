@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { QCODER_CONSOLE_URI, toolDefinitions } from "../src/tools/definitions.js";
 
 describe("tool metadata", () => {
-  it("declares seven unique focused tools with strict safety metadata", () => {
-    expect(toolDefinitions).toHaveLength(7);
-    expect(new Set(toolDefinitions.map((tool) => tool.name)).size).toBe(7);
+  it("declares fifteen unique focused tools with strict safety metadata", () => {
+    expect(toolDefinitions).toHaveLength(15);
+    expect(new Set(toolDefinitions.map((tool) => tool.name)).size).toBe(15);
     for (const tool of toolDefinitions) {
       expect(tool.description.startsWith("Use this when")).toBe(true);
       expect(tool.inputSchema).toBeTruthy();

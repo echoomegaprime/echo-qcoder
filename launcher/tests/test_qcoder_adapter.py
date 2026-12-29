@@ -211,6 +211,20 @@ class QwenArgumentTests(unittest.TestCase):
             str(Path(r"C:\qcoder\qwen-settings.json")),
         )
 
+    def test_interactive_finisher_hook_is_local_and_preserves_existing_preloads(self) -> None:
+        adapter = load_adapter()
+        settings = MODULE_PATH.with_name("qwen-settings.json")
+        base = {"NODE_OPTIONS": "--enable-source-maps"}
+        local = adapter.build_qwen_environment(base, settings_path=settings, interactive=True)
+        self.assertIn("finisher-hook.cjs", local["NODE_OPTIONS"])
+        self.assertIn("--enable-source-maps", local["NODE_OPTIONS"])
+        remote = adapter.build_qwen_environment(
+            base, settings_path=settings, interactive=True, plugin_mode=True
+        )
+        self.assertNotIn("NODE_OPTIONS", remote)
+        headless = adapter.build_qwen_environment(base, settings_path=settings)
+        self.assertEqual(headless["NODE_OPTIONS"], base["NODE_OPTIONS"])
+
     def test_plugin_environment_removes_parent_secrets(self) -> None:
         adapter = load_adapter()
         environment = adapter.build_qwen_environment(

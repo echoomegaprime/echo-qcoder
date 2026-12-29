@@ -37,7 +37,8 @@ async function start(): Promise<number> {
     stop: () => Promise.resolve(true),
   };
   const service = new QCoderSessionService({
-    repository: new SessionRepository(join(root, "sessions.sqlite3")),
+    // HTTP contract checks need no persistent database. Disk recovery is tested in repository.test.ts.
+    repository: new SessionRepository(":memory:"),
     workspaces: new WorkspaceRegistry({ repo: workspace }),
     transcripts: new TranscriptStore(join(root, "transcripts")),
     runner,
@@ -274,4 +275,20 @@ describe("HTTP entrypoint on a loopback bind", () => {
     const reply = await send(port, { headers: { host: "attacker.example" } });
     expect(reply.status).toBe(403);
   });
+});
+
+it("advertises separate scopes for shared Finisher access", async () => {
+  const port = await start();
+  const reply = await send(port, {
+    path: "/.well-known/oauth-protected-resource/oauth-mcp-qcoder-v1",
+  });
+  const body = JSON.parse(reply.text) as { scopes_supported: string[] };
+  expect(body.scopes_supported).toEqual(
+    expect.arrayContaining([
+      "qcoder.finisher.read",
+      "qcoder.finisher.start",
+      "qcoder.finisher.write",
+      "qcoder.finisher.stop",
+    ]),
+  );
 });
