@@ -224,3 +224,28 @@ test(
     }
   },
 );
+test("a closed output pipe stops the standalone viewer cleanly", onPosix, async (t) => {
+  const { spawn } = await import("node:child_process");
+  const f = fixture(
+    t,
+    'console.log(JSON.stringify({word:"waiting",color:"yellow",at:"10:00",event:"waiting"}));setInterval(()=>{},200)',
+  );
+  const child = spawn(
+    process.execPath,
+    [join(import.meta.dirname, "../../launcher/qcoder-finisher.mjs"), "/finisher", "watch"],
+    { stdio: ["ignore", "pipe", "pipe"], timeout: 3000 },
+  );
+  let errors = "";
+  child.stderr.setEncoding("utf8").on("data", (data) => {
+    errors += data;
+  });
+  let seen = "";
+  child.stdout.on("data", (data) => {
+    seen += data;
+    if (seen.includes("Watching")) child.stdout.destroy();
+  });
+  const rc = await new Promise((resolve) => child.once("close", resolve));
+  assert.equal(rc, 0, errors.slice(0, 160));
+  const [[pid]] = f.calls();
+  assert.throws(() => process.kill(pid, 0), { code: "ESRCH" });
+});

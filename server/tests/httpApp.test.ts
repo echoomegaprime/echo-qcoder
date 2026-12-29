@@ -37,7 +37,8 @@ async function start(): Promise<number> {
     stop: () => Promise.resolve(true),
   };
   const service = new QCoderSessionService({
-    repository: new SessionRepository(join(root, "sessions.sqlite3")),
+    // HTTP contract checks need no persistent database. Disk recovery is tested in repository.test.ts.
+    repository: new SessionRepository(":memory:"),
     workspaces: new WorkspaceRegistry({ repo: workspace }),
     transcripts: new TranscriptStore(join(root, "transcripts")),
     runner,

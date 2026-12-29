@@ -22,6 +22,12 @@ const args = process.argv.slice(2);
 if (args[0] === "/finisher") args.shift();
 const raw = args.join(" ");
 const close = () => session.close();
+for (const stream of [process.stdout, process.stderr]) {
+  stream.on("error", (error) => {
+    close();
+    if (error.code !== "EPIPE") process.exitCode = 1;
+  });
+}
 for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(sig, close);
 try {
   if (!(await session.command(raw)) || (await session.wait()) === false) process.exitCode = 1;
